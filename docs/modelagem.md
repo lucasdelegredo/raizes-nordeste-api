@@ -1,6 +1,6 @@
 # Modelagem — API Raízes do Nordeste
 
-Versão 0.3 — 24/11/2026
+Versão 0.5 — 07/12/2026 (alinhada à migration `schema inicial`)
 
 Este documento reúne o **DER**, o **diagrama de classes** e o **diagrama de sequência** do fluxo crítico. Ele complementa as regras de negócio (RN01–RN13) de [`casos-de-uso.md`](casos-de-uso.md).
 
@@ -37,14 +37,17 @@ Duas FKs ficam fora do desenho para não poluir a imagem, mas existem no banco: 
 
 | Tabela | Restrição | Motivo |
 |---|---|---|
-| usuarios | `UNIQUE(email)` | Login único |
+| unidades | `UNIQUE(nome)` · `CHECK(char_length(uf) = 2)` | Evita unidades duplicadas |
+| produtos | `UNIQUE(nome)` · `CHECK(preco_base > 0)` | Evita produtos duplicados no catálogo |
+| usuarios | `UNIQUE(email)` · `CHECK` unidade conforme perfil | Login único. ATENDENTE, COZINHA e GERENTE **exigem** `unidade_id`; CLIENTE e ADMIN **não podem** ter |
 | itens_cardapio | `UNIQUE(unidade_id, produto_id)` · `CHECK(preco > 0)` | Um produto aparece uma vez por cardápio |
 | estoques | `UNIQUE(unidade_id, produto_id)` · `CHECK(quantidade >= 0)` | O banco também impede estoque negativo, como segunda barreira depois do domínio |
 | movimentacoes_estoque | `CHECK(quantidade > 0)` | O sentido vem do `tipo` |
 | pedidos | `CHECK(total >= 0)` · `CHECK(tentativas_recusadas BETWEEN 0 AND 3)` | RN05, regra das 3 recusas |
-| itens_pedido | `UNIQUE(pedido_id, produto_id)` · `CHECK(quantidade > 0)` | Quantidades do mesmo produto são somadas em um único item |
+| itens_pedido | `UNIQUE(pedido_id, produto_id)` · `CHECK(quantidade > 0, preco_unitario > 0, subtotal >= 0)` | Quantidades do mesmo produto são somadas em um único item |
 | pagamentos | `UNIQUE(idempotency_key)` · `CHECK(valor > 0)` | RN08 (idempotência) |
-| consentimentos | `UNIQUE(usuario_id, finalidade, versao_termo)` | Um aceite por versão do termo |
+| consentimentos | Índice único parcial `(usuario_id, finalidade) WHERE revogado_em IS NULL` | No máximo **um consentimento ativo** por finalidade. Permite revogar e conceder de novo, inclusive na mesma versão do termo, sem perder o histórico |
+| movimentacoes_fidelidade | `CHECK(pontos > 0)` · índice único parcial `(pedido_id) WHERE tipo = 'CREDITO'` | O sentido vem do `tipo`; um pedido só gera crédito de pontos uma vez |
 
 ### 1.3 Índices
 

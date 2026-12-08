@@ -4,8 +4,8 @@ API REST (back-end) da rede de lanchonetes nordestinas **Raízes do Nordeste**, 
 
 **Fluxo crítico (MVP):** Pedido → Pagamento mock → Atualização de status.
 
-> **Status:** 🚧 em desenvolvimento. Análise e modelagem concluídas (semana 1).
-> **Etapa atual:** implementação da base: models, migrations e seed (a partir de 30/11).
+> **Status:** 🚧 em desenvolvimento. Análise e modelagem concluídas; banco de dados implementado.
+> **Etapa atual:** autenticação JWT e padrão de erro.
 
 ## Progresso
 
@@ -15,8 +15,8 @@ API REST (back-end) da rede de lanchonetes nordestinas **Raízes do Nordeste**, 
 | | Casos de uso + feature crítica | ✅ Concluída |
 | | DER + diagrama de classes + sequência | ✅ Concluída |
 | | Contrato da API | ✅ Concluída |
-| Semana 2 — Implementação do MVP | Base: models, migrations, seed | 🚧 Em andamento |
-| | Autenticação JWT + erro padrão | ⏳ |
+| Semana 2 — Implementação do MVP | Base: models, migrations, seed | ✅ Concluída |
+| | Autenticação JWT + erro padrão | 🚧 Em andamento |
 | | Pedidos (criação, listagem, status) | ⏳ |
 | | Pagamento mock | ⏳ |
 | Semana 3 — Segurança, testes e documentação | Auditoria, LGPD e fidelidade | ⏳ |
@@ -59,15 +59,47 @@ python -m venv .venv
 source .venv/bin/activate         # Windows (PowerShell): .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 
-# 5. Migrations e seed  (disponível ao final da etapa de base)
-# alembic upgrade head
-# python -m seeds.run
+# 5. Criar as tabelas (migrations) e popular com dados de teste (seed)
+alembic upgrade head
+python -m seeds.run
 
 # 6. Iniciar a API
 uvicorn app.main:app --reload
 ```
 
 Para conferir se está tudo funcionando, acesse http://localhost:8000/health. Ele deve responder `"database": "ok"`.
+
+### Banco de dados
+
+| Comando | O que faz |
+|---|---|
+| `alembic upgrade head` | Cria ou atualiza as tabelas até a última migration |
+| `alembic downgrade base` | Remove todas as tabelas (volta o banco a zero) |
+| `alembic current` | Mostra em qual migration o banco está |
+| `python -m seeds.run` | Insere os dados de teste. Pode rodar várias vezes: só cria o que ainda não existe |
+
+Para **zerar o banco** e começar do início: `alembic downgrade base`, depois `alembic upgrade head` e `python -m seeds.run`.
+
+### Dados de teste (seed)
+
+Senha de **todos** os usuários: `Senha@123` (somente para desenvolvimento).
+
+| Perfil | E-mail | Unidade |
+|---|---|---|
+| ADMIN | `admin@raizes.com` | — (rede inteira) |
+| GERENTE | `gerente.recife@raizes.com` | 1 — Raízes Boa Viagem (Recife) |
+| ATENDENTE | `atendente.recife@raizes.com` | 1 — Raízes Boa Viagem (Recife) |
+| COZINHA | `cozinha.recife@raizes.com` | 1 — Raízes Boa Viagem (Recife) |
+| GERENTE | `gerente.fortaleza@raizes.com` | 2 — Raízes Fortaleza Centro |
+| ATENDENTE | `atendente.fortaleza@raizes.com` | 2 — Raízes Fortaleza Centro |
+| CLIENTE | `cliente@raizes.com` | — |
+| CLIENTE | `cliente2@raizes.com` | — |
+
+Também são criadas 3 unidades (Recife e Salvador com cozinha completa, Fortaleza em formato reduzido) e 10 produtos com cardápio e estoque por unidade (50 de cada). Casos preparados para os testes:
+- **Estoque insuficiente (T08):** "Bolo de macaxeira" (produto 5) na unidade 1 começa com só **2** unidades.
+- **Preço regional:** "Tapioca de carne de sol" custa R$ 14,90 em Fortaleza e R$ 15,90 nas demais.
+- **Produto sazonal:** "Pamonha" está no cardápio, mas indisponível.
+- **Cardápio reduzido:** Fortaleza não vende "Cuscuz com charque" nem "Café da manhã completo".
 
 ## Documentação da API (Swagger)
 
