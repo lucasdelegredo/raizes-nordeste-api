@@ -4,8 +4,8 @@ API REST (back-end) da rede de lanchonetes nordestinas **Raízes do Nordeste**, 
 
 **Fluxo crítico (MVP):** Pedido → Pagamento mock → Atualização de status.
 
-> **Status:** 🚧 em desenvolvimento. Modelagem, banco de dados, autenticação e padrão de erro implementados.
-> **Etapa atual:** pedidos (criação, listagem e status).
+> **Status:** 🚧 em desenvolvimento. Banco de dados, autenticação, padrão de erro, pedidos e auditoria implementados.
+> **Etapa atual:** pagamento mock (fechamento do fluxo crítico).
 
 ## Progresso
 
@@ -17,8 +17,8 @@ API REST (back-end) da rede de lanchonetes nordestinas **Raízes do Nordeste**, 
 | | Contrato da API | ✅ Concluída |
 | Semana 2 — Implementação do MVP | Base: models, migrations, seed | ✅ Concluída |
 | | Autenticação JWT + erro padrão | ✅ Concluída |
-| | Pedidos (criação, listagem, status) | 🚧 Em andamento |
-| | Pagamento mock | ⏳ |
+| | Pedidos (criação, listagem, status) + consulta de auditoria | ✅ Concluída |
+| | Pagamento mock | 🚧 Em andamento |
 | Semana 3 — Segurança, testes e documentação | Auditoria, LGPD e fidelidade | ⏳ |
 | | Coleção Postman + Swagger completo | ⏳ |
 | | README final e PDF | ⏳ |
@@ -143,6 +143,8 @@ O catálogo completo de códigos está no [contrato da API](docs/contrato-api.md
 ```bash
 pytest -v
 ```
+
+São **85 testes automatizados** (autenticação, usuários, pedidos, auditoria, padrão de erro e coerência do Swagger), incluindo um teste de **concorrência** que comprova que dois pedidos simultâneos não vendem a mesma última unidade.
 
 Os testes automatizados usam um **banco separado**, `raizes_nordeste_test`, no mesmo PostgreSQL do Docker. Ele é criado automaticamente, recriado pelas migrations e populado pelo seed a cada execução, sem tocar nos dados de desenvolvimento. Basta o container do banco estar rodando.
 

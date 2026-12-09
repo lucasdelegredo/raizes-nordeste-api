@@ -3,7 +3,7 @@ from collections.abc import Callable
 from typing import Annotated
 
 import jwt
-from fastapi import Depends
+from fastapi import Depends, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
@@ -57,3 +57,11 @@ def exigir_perfis(*perfis: Perfil) -> Callable[[Usuario], Usuario]:
         return usuario
 
     return _verificar
+
+
+def get_request_id(request: Request) -> str | None:
+    """Id da requisição (middleware X-Request-Id), repassado à auditoria."""
+    return getattr(request.state, "request_id", None)
+
+
+RequestId = Annotated[str | None, Depends(get_request_id)]

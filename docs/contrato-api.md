@@ -1,6 +1,6 @@
 # Contrato da API — Raízes do Nordeste
 
-Versão 0.6 — 07/12/2026 · Base URL local: `http://localhost:8000`
+Versão 0.7 — 08/12/2026 · Base URL local: `http://localhost:8000`
 
 Este documento é o **acordo entre o back-end e os clientes** (App, Totem, Web, Balcão). Ele foi definido **antes da implementação** e serve de referência para o código (schemas Pydantic), para o Swagger (`/docs`), para a coleção Postman e para a seção "API e endpoints" do PDF.
 
@@ -17,7 +17,7 @@ Ele segue as regras de negócio de [`casos-de-uso.md`](casos-de-uso.md) (RN01–
 | Rotas | Substantivos no plural (`/pedidos`); ID no caminho (`/pedidos/{id}`); filtros na query (`?status=PAGO`) |
 | Ações que não são CRUD | Sub-recurso no plural (`POST /pedidos/{id}/cancelamentos`, `POST /fidelidade/resgates`) |
 | Datas | ISO 8601 em UTC: `2026-12-03T14:20:00Z` |
-| Valores monetários | Número com 2 casas decimais (`31.80`), em reais |
+| Valores monetários | Número JSON em reais, com até 2 casas decimais (`31.8` = R$ 31,80; o JSON não guarda zeros à direita) |
 | IDs | Inteiros |
 | Enums | Texto em MAIÚSCULAS, exatamente como no domínio (`AGUARDANDO_PAGAMENTO`) |
 | Campos ausentes vs. nulos | Campo opcional sem valor é retornado como `null`; nunca é omitido da resposta |
@@ -134,6 +134,7 @@ Formato da resposta paginada:
 | 409 | `IDEMPOTENCY_KEY_CONFLITO` | Mesma chave usada para outro pedido |
 | 409 | `PONTOS_INSUFICIENTES` | Resgate maior que o saldo |
 | 409 | `PRODUTO_JA_NO_CARDAPIO` | Produto já adicionado ao cardápio da unidade |
+| 409 | `PRODUTO_INDISPONIVEL` | Produto está no cardápio, mas marcado como indisponível (ex.: sazonal fora do período) |
 | 422 | `VALIDACAO` | Campo obrigatório ausente, tipo ou formato inválido, valor fora da faixa |
 | 422 | `CANAL_INVALIDO_PARA_PERFIL` | Canal incompatível com o perfil (RN03) |
 | 502 | `GATEWAY_INDISPONIVEL` | Timeout ou falha do gateway de pagamento |
@@ -483,8 +484,10 @@ Regras: `tipo` ∈ {ENTRADA, SAIDA} (RESERVA e ESTORNO_RESERVA são exclusivos d
 | 403 | `ACESSO_NEGADO` (ex.: COZINHA; ATENDENTE de outra unidade) | |
 | 404 | `UNIDADE_NAO_ENCONTRADA` / `PRODUTO_NAO_ENCONTRADO` | T07 |
 | 409 | `ESTOQUE_INSUFICIENTE`, com `details` por item | T08 |
+| 409 | `PRODUTO_INDISPONIVEL` (ex.: pamonha fora do período junino) | |
 | 422 | `VALIDACAO` (canal ausente ou inválido, quantidade ≤ 0, lista vazia) | T04, T05 |
 | 422 | `CANAL_INVALIDO_PARA_PERFIL` | |
+| 422 | `VALIDACAO` com `details[0].field = "clienteId"` (ATENDENTE informou um id que não é de cliente) | |
 
 Exemplo de `409` (T08):
 ```json

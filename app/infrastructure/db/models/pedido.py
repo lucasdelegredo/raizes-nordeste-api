@@ -35,6 +35,10 @@ class Pedido(Base):
         back_populates="pedido", lazy="selectin", order_by="Pagamento.id"
     )
 
+    @property
+    def quantidade_itens(self) -> int:
+        return sum(item.quantidade for item in self.itens)
+
     __table_args__ = (
         CheckConstraint("total >= 0", name="total_nao_negativo"),
         CheckConstraint("tentativas_recusadas BETWEEN 0 AND 3", name="tentativas_recusadas_ate_3"),
@@ -56,6 +60,10 @@ class ItemPedido(Base):
 
     pedido: Mapped[Pedido] = relationship(back_populates="itens")
     produto: Mapped[Produto] = relationship(lazy="joined")
+
+    @property
+    def nome(self) -> str:
+        return self.produto.nome
 
     __table_args__ = (
         UniqueConstraint("pedido_id", "produto_id"),
