@@ -8,7 +8,10 @@ from app.core.config import get_settings
 
 settings = get_settings()
 
-engine = create_engine(settings.DATABASE_URL, pool_pre_ping=True)
+# Sessão do banco sempre em UTC: datas saem no padrão do contrato (ISO 8601, "Z").
+engine = create_engine(
+    settings.DATABASE_URL, pool_pre_ping=True, connect_args={"options": "-c timezone=utc"}
+)
 SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
 
 

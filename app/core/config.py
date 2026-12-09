@@ -1,6 +1,7 @@
 """Configurações da aplicação, lidas do ambiente / arquivo .env."""
 from functools import lru_cache
 
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -13,7 +14,7 @@ class Settings(BaseSettings):
 
     DATABASE_URL: str = "postgresql+psycopg://raizes:raizes123@localhost:5432/raizes_nordeste"
 
-    JWT_SECRET: str = "troque-este-segredo"
+    JWT_SECRET: str = Field(default="dev-somente-local-troque-em-producao-0123456789abcdef", min_length=32)
     JWT_ALGORITHM: str = "HS256"
     JWT_EXPIRES_MINUTES: int = 60
 

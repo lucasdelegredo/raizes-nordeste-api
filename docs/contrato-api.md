@@ -1,6 +1,6 @@
 # Contrato da API — Raízes do Nordeste
 
-Versão 0.4 — 25/11/2026 · Base URL local: `http://localhost:8000`
+Versão 0.6 — 07/12/2026 · Base URL local: `http://localhost:8000`
 
 Este documento é o **acordo entre o back-end e os clientes** (App, Totem, Web, Balcão). Ele foi definido **antes da implementação** e serve de referência para o código (schemas Pydantic), para o Swagger (`/docs`), para a coleção Postman e para a seção "API e endpoints" do PDF.
 
@@ -42,6 +42,7 @@ Ele segue as regras de negócio de [`casos-de-uso.md`](casos-de-uso.md) (RN01–
 | `401 Unauthorized` | Token ausente, inválido ou expirado; login com credenciais inválidas |
 | `403 Forbidden` | Autenticado, mas sem permissão (perfil, unidade, recurso de outro usuário, falta de consentimento) |
 | `404 Not Found` | Recurso inexistente |
+| `405 Method Not Allowed` | Método HTTP não suportado pela rota |
 | `409 Conflict` | Violação de regra de negócio ou de estado (estoque, transição, duplicidade) |
 | `422 Unprocessable Entity` | Validação de campos (obrigatório ausente, tipo, formato, faixa de valores) |
 | `502 Bad Gateway` | Falha ou timeout do gateway de pagamento |
@@ -124,6 +125,7 @@ Formato da resposta paginada:
 | 404 | `UNIDADE_NAO_ENCONTRADA` | Unidade inexistente ou inativa |
 | 404 | `PRODUTO_NAO_ENCONTRADO` | Produto inexistente ou fora do cardápio da unidade |
 | 404 | `PEDIDO_NAO_ENCONTRADO` | Pedido inexistente |
+| 405 | `METODO_NAO_PERMITIDO` | Método HTTP não suportado pela rota (ex.: `DELETE /auth/login`) |
 | 409 | `EMAIL_JA_CADASTRADO` | Cadastro com e-mail já usado |
 | 409 | `ESTOQUE_INSUFICIENTE` | Saldo insuficiente no pedido ou na saída manual |
 | 409 | `TRANSICAO_INVALIDA` | Transição de status inexistente na máquina de estados |

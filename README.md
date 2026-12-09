@@ -4,8 +4,8 @@ API REST (back-end) da rede de lanchonetes nordestinas **Raízes do Nordeste**, 
 
 **Fluxo crítico (MVP):** Pedido → Pagamento mock → Atualização de status.
 
-> **Status:** 🚧 em desenvolvimento. Análise e modelagem concluídas; banco de dados implementado.
-> **Etapa atual:** autenticação JWT e padrão de erro.
+> **Status:** 🚧 em desenvolvimento. Modelagem, banco de dados, autenticação e padrão de erro implementados.
+> **Etapa atual:** pedidos (criação, listagem e status).
 
 ## Progresso
 
@@ -16,8 +16,8 @@ API REST (back-end) da rede de lanchonetes nordestinas **Raízes do Nordeste**, 
 | | DER + diagrama de classes + sequência | ✅ Concluída |
 | | Contrato da API | ✅ Concluída |
 | Semana 2 — Implementação do MVP | Base: models, migrations, seed | ✅ Concluída |
-| | Autenticação JWT + erro padrão | 🚧 Em andamento |
-| | Pedidos (criação, listagem, status) | ⏳ |
+| | Autenticação JWT + erro padrão | ✅ Concluída |
+| | Pedidos (criação, listagem, status) | 🚧 Em andamento |
 | | Pagamento mock | ⏳ |
 | Semana 3 — Segurança, testes e documentação | Auditoria, LGPD e fidelidade | ⏳ |
 | | Coleção Postman + Swagger completo | ⏳ |
@@ -109,11 +109,42 @@ Também são criadas 3 unidades (Recife e Salvador com cozinha completa, Fortale
 
 O Swagger é gerado automaticamente a partir do código e acompanha o [contrato da API](docs/contrato-api.md) conforme os endpoints são implementados.
 
+## Autenticação
+
+1. Faça login em `POST /auth/login` com um dos [usuários de teste](#dados-de-teste-seed).
+2. Copie o `accessToken` da resposta.
+3. Envie-o no cabeçalho `Authorization: Bearer <accessToken>`. No Swagger, clique em **Authorize** e cole o token.
+
+O token vale 60 minutos. O segredo de assinatura (`JWT_SECRET` no `.env`) precisa ter **pelo menos 32 caracteres**; a API não inicia com um segredo menor. Para gerar um:
+
+```bash
+python -c "import secrets; print(secrets.token_urlsafe(48))"
+```
+
+## Padrão de erro
+
+Toda falha, inclusive 401, 403, 404, 405 e 422, responde no mesmo formato:
+
+```json
+{
+  "error": "VALIDACAO",
+  "message": "Um ou mais campos são inválidos.",
+  "details": [ { "field": "email", "issue": "E-mail inválido" } ],
+  "timestamp": "2026-12-07T23:40:00Z",
+  "path": "/usuarios",
+  "requestId": "7f3c2a9e-5b1d-4c8e-9a2f-1d6e8b4c3a10"
+}
+```
+
+O catálogo completo de códigos está no [contrato da API](docs/contrato-api.md#41-catálogo-de-códigos-de-erro). Cada resposta traz o cabeçalho `X-Request-Id`, que o cliente também pode enviar para rastrear a requisição.
+
 ## Testes
 
 ```bash
 pytest -v
 ```
+
+Os testes automatizados usam um **banco separado**, `raizes_nordeste_test`, no mesmo PostgreSQL do Docker. Ele é criado automaticamente, recriado pelas migrations e populado pelo seed a cada execução, sem tocar nos dados de desenvolvimento. Basta o container do banco estar rodando.
 
 A coleção Postman ficará em `docs/` (etapa 08–09/12).
 
