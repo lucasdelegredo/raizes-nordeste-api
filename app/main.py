@@ -2,6 +2,7 @@
 import logging
 
 from fastapi import FastAPI
+from fastapi.responses import RedirectResponse
 
 from app.api.errors import registrar_handlers
 from app.api.middleware import registrar_middlewares
@@ -29,3 +30,9 @@ registrar_handlers(app)
 app.include_router(health.router)
 app.include_router(auth.router)
 app.include_router(usuarios.router)
+
+
+@app.get("/", include_in_schema=False)
+def raiz() -> RedirectResponse:
+    """Quem abre o endereço base cai direto na documentação."""
+    return RedirectResponse(url="/docs")

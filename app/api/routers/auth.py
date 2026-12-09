@@ -15,7 +15,11 @@ router = APIRouter(prefix="/auth", tags=["Auth"])
     summary="Autentica e emite o token de acesso (JWT)",
     description="Público. Use o `accessToken` retornado no cabeçalho `Authorization: Bearer <token>`. "
                 "Validade: 60 minutos.",
-    responses=respostas_erro(401, 422),
+    responses=respostas_erro(400, 401, 422, rota="/auth/login", exemplos={
+        401: {"error": "CREDENCIAIS_INVALIDAS", "message": "E-mail ou senha inválidos."},
+        422: {"error": "VALIDACAO", "message": "Um ou mais campos são inválidos.",
+              "details": [{"field": "email", "issue": "E-mail inválido"}]},
+    }),
 )
 def login(dados: LoginRequest, db: DbSession) -> TokenResponse:
     resultado = casos_de_uso.autenticar(db, dados.email, dados.senha)
