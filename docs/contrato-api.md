@@ -1,6 +1,6 @@
 # Contrato da API — Raízes do Nordeste
 
-Versão 0.8 — 14/12/2026 · Base URL local: `http://localhost:8000`
+Versão 1.0 — 14/12/2026 (entrega) · Base URL local: `http://localhost:8000`
 
 Este documento é o **acordo entre o back-end e os clientes** (App, Totem, Web, Balcão). Ele foi definido **antes da implementação** e serve de referência para o código (schemas Pydantic), para o Swagger (`/docs`), para a coleção Postman e para a seção "API e endpoints" do PDF.
 
@@ -159,45 +159,46 @@ Exemplo de `422` para `canalPedido` ausente (T04):
 
 ### Visão geral
 
-| Recurso | Método e rota | Perfis |
-|---|---|---|
-| Health | `GET /health` | público |
-| Auth | `POST /auth/login` | público |
-| Usuários | `POST /usuarios` | público |
-| | `GET /usuarios/me` | autenticado |
-| | `POST /usuarios/funcionarios` | ADMIN |
-| | `GET /usuarios/me/consentimentos` | CLIENTE |
-| | `POST /usuarios/me/consentimentos` | CLIENTE |
-| | `DELETE /usuarios/me/consentimentos/{finalidade}` | CLIENTE |
-| Unidades | `GET /unidades` | autenticado |
-| | `GET /unidades/{id}` | autenticado |
-| | `POST /unidades` | ADMIN |
-| | `PATCH /unidades/{id}` | ADMIN |
-| Cardápio | `GET /unidades/{id}/cardapio` | autenticado |
-| | `POST /unidades/{id}/cardapio` | ADMIN |
-| | `PATCH /unidades/{id}/cardapio/{produtoId}` | ADMIN, GERENTE (própria unidade) |
-| Produtos | `GET /produtos` | autenticado |
-| | `GET /produtos/{id}` | autenticado |
-| | `POST /produtos` | ADMIN |
-| | `PUT /produtos/{id}` | ADMIN |
-| | `DELETE /produtos/{id}` | ADMIN |
-| Estoque | `GET /estoque` | GERENTE (própria unidade), ADMIN |
-| | `POST /estoque/movimentacoes` | GERENTE (própria unidade), ADMIN |
-| | `GET /estoque/movimentacoes` | GERENTE (própria unidade), ADMIN |
-| **Pedidos** | **`POST /pedidos`** | CLIENTE, ATENDENTE |
-| | **`GET /pedidos`** | todos (com escopo por perfil) |
-| | `GET /pedidos/{id}` | dono ou funcionário da unidade, ADMIN |
-| | **`PATCH /pedidos/{id}/status`** | COZINHA, ATENDENTE (conforme RN11) |
-| | `POST /pedidos/{id}/cancelamentos` | CLIENTE (dono), ATENDENTE, GERENTE (conforme RN11) |
-| | `GET /pedidos/{id}/pagamentos` | dono ou funcionário da unidade, ADMIN |
-| **Pagamentos** | **`POST /pagamentos`** | CLIENTE (dono), ATENDENTE (unidade do pedido) |
-| | `GET /pagamentos/{id}` | dono ou funcionário da unidade, ADMIN |
-| Fidelidade | `GET /fidelidade/saldo` | CLIENTE com consentimento |
-| | `GET /fidelidade/extrato` | CLIENTE com consentimento |
-| | `POST /fidelidade/resgates` | CLIENTE com consentimento |
-| Auditoria | `GET /auditoria` | GERENTE, ADMIN |
+| Recurso | Método e rota | Perfis | Situação na entrega |
+|---|---|---|---|
+| Health | `GET /health` | público | ✅ Implementado |
+| Auth | `POST /auth/login` | público | ✅ Implementado |
+| Usuários | `POST /usuarios` | público | ✅ Implementado |
+| | `GET /usuarios/me` | autenticado | ✅ Implementado |
+| | `POST /usuarios/funcionarios` | ADMIN | ✅ Implementado |
+| | `GET /usuarios/me/consentimentos` | CLIENTE | 📄 Proposta |
+| | `POST /usuarios/me/consentimentos` | CLIENTE | 📄 Proposta |
+| | `DELETE /usuarios/me/consentimentos/{finalidade}` | CLIENTE | 📄 Proposta |
+| Unidades | `GET /unidades` | autenticado | 📄 Proposta |
+| | `GET /unidades/{id}` | autenticado | 📄 Proposta |
+| | `POST /unidades` | ADMIN | 📄 Proposta |
+| | `PATCH /unidades/{id}` | ADMIN | 📄 Proposta |
+| Cardápio | `GET /unidades/{id}/cardapio` | autenticado | 📄 Proposta |
+| | `POST /unidades/{id}/cardapio` | ADMIN | 📄 Proposta |
+| | `PATCH /unidades/{id}/cardapio/{produtoId}` | ADMIN, GERENTE (própria unidade) | 📄 Proposta |
+| Produtos | `GET /produtos` | autenticado | 📄 Proposta |
+| | `GET /produtos/{id}` | autenticado | 📄 Proposta |
+| | `POST /produtos` | ADMIN | 📄 Proposta |
+| | `PUT /produtos/{id}` | ADMIN | 📄 Proposta |
+| | `DELETE /produtos/{id}` | ADMIN | 📄 Proposta |
+| Estoque | `GET /estoque` | GERENTE (própria unidade), ADMIN | 📄 Proposta |
+| | `POST /estoque/movimentacoes` | GERENTE (própria unidade), ADMIN | 📄 Proposta |
+| | `GET /estoque/movimentacoes` | GERENTE (própria unidade), ADMIN | 📄 Proposta |
+| **Pedidos** | **`POST /pedidos`** | CLIENTE, ATENDENTE | ✅ Implementado |
+| | **`GET /pedidos`** | todos (com escopo por perfil) | ✅ Implementado |
+| | `GET /pedidos/{id}` | dono ou funcionário da unidade, ADMIN | ✅ Implementado |
+| | **`PATCH /pedidos/{id}/status`** | COZINHA, ATENDENTE (conforme RN11) | ✅ Implementado |
+| | `POST /pedidos/{id}/cancelamentos` | CLIENTE (dono), ATENDENTE, GERENTE (conforme RN11) | ✅ Implementado |
+| | `GET /pedidos/{id}/pagamentos` | dono ou funcionário da unidade, ADMIN | ✅ Implementado |
+| **Pagamentos** | **`POST /pagamentos`** | CLIENTE (dono), ATENDENTE (unidade do pedido) | ✅ Implementado |
+| | `GET /pagamentos/{id}` | dono ou funcionário da unidade, ADMIN | ✅ Implementado |
+| Fidelidade | `GET /fidelidade/saldo` | CLIENTE com consentimento | 📄 Proposta |
+| | `GET /fidelidade/extrato` | CLIENTE com consentimento | 📄 Proposta |
+| | `POST /fidelidade/resgates` | CLIENTE com consentimento | 📄 Proposta |
+| Auditoria | `GET /auditoria` | GERENTE, ADMIN | ✅ Implementado |
 
-Em destaque: os endpoints do **fluxo crítico**.
+
+Em destaque: os endpoints do **fluxo crítico**. ✅ = implementado e testado nesta entrega; 📄 = contrato definido, implementação proposta (decisão D43: prioridade ao fluxo crítico). As tabelas correspondentes já existem no banco.
 
 ---
 
@@ -725,7 +726,7 @@ Dados pessoais aparecem **mascarados** nos registros (ex.: `m***@exemplo.com`).
 |---|---|---|---|---|
 | T01 | Login válido | `POST /auth/login` | 200 + `accessToken` | Positivo |
 | T02 | Acesso sem token | `GET /pedidos` | 401 `NAO_AUTENTICADO` | Negativo |
-| T03 | Perfil sem permissão | `POST /estoque/movimentacoes` como CLIENTE | 403 `ACESSO_NEGADO` | Negativo |
+| T03 | Perfil sem permissão | `POST /usuarios/funcionarios` e `GET /auditoria` como CLIENTE (`POST /estoque/movimentacoes` ficou como proposta) | 403 `ACESSO_NEGADO` | Negativo |
 | T04 | `canalPedido` ausente | `POST /pedidos` | 422 `VALIDACAO` com `details[0].field = "canalPedido"` | Negativo |
 | T05 | Formato inválido | `POST /pedidos` (quantidade −1) e `POST /usuarios` (e-mail inválido) | 422 `VALIDACAO` | Negativo |
 | T06 | Pedido válido | `POST /pedidos` | 201 + `AGUARDANDO_PAGAMENTO` + `total` calculado | Positivo |
@@ -738,7 +739,7 @@ Dados pessoais aparecem **mascarados** nos registros (ex.: `m***@exemplo.com`).
 | T13 | Auditoria | `GET /auditoria?entidade=pedido&entidadeId={id}` | 200 + registros `PEDIDO_CRIADO` e `STATUS_ALTERADO` | Positivo |
 | T14 | Idempotência | `POST /pagamentos` repetido com a mesma chave | 200 + mesmo pagamento, sem nova cobrança | Positivo (extra) |
 | T15 | Gateway indisponível | `POST /pagamentos` com `tok_timeout` | 502 `GATEWAY_INDISPONIVEL`; pedido continua aguardando | Negativo (extra) |
-| T16 | Fidelidade sem consentimento | `GET /fidelidade/saldo` sem consentimento | 403 `CONSENTIMENTO_NECESSARIO` | Negativo (extra) |
+| T16 | Fidelidade sem consentimento | `GET /fidelidade/saldo` sem consentimento | 403 `CONSENTIMENTO_NECESSARIO` (não executado: fidelidade como proposta) | Negativo (extra) |
 | T17 | Cancelamento devolve estoque | `POST /pedidos/{id}/cancelamentos` + `GET /estoque` | 200 `CANCELADO` + saldo restaurado | Positivo (extra) |
 
 Total: **8 positivos e 9 negativos**, acima do mínimo do roteiro (6 positivos e 4 negativos).

@@ -5,7 +5,7 @@ API REST (back-end) da rede de lanchonetes nordestinas **Raízes do Nordeste**, 
 **Fluxo crítico (MVP):** Pedido → Pagamento mock → Atualização de status.
 
 > **Status:** ✅ fluxo crítico completo: Pedido → Pagamento mock → Atualização de status, com autenticação, auditoria e 105 testes automatizados.
-> **Etapa atual:** coleção Postman e documentação final.
+> **Etapa atual:** documentação final (PDF).
 
 ## Progresso
 
@@ -19,8 +19,9 @@ API REST (back-end) da rede de lanchonetes nordestinas **Raízes do Nordeste**, 
 | | Autenticação JWT + erro padrão | ✅ Concluída |
 | | Pedidos (criação, listagem, status) + consulta de auditoria | ✅ Concluída |
 | | Pagamento mock (fecha o fluxo crítico) | ✅ Concluída |
-| Semana 3 — Segurança, testes e documentação | Auditoria, LGPD e fidelidade | ⏳ |
-| | Coleção Postman + Swagger completo | ⏳ |
+| Semana 3 — Segurança, testes e documentação | Auditoria | ✅ Concluída (junto com os pedidos) |
+| | Consentimento LGPD, fidelidade e estoque manual | 📄 Modelados no banco e documentados como proposta |
+| | Coleção Postman + Swagger completo | ✅ Concluída |
 | | README final e PDF | ⏳ |
 
 ## Stack
@@ -160,7 +161,23 @@ São **105 testes automatizados** (autenticação, usuários, pedidos, pagamento
 
 Os testes automatizados usam um **banco separado**, `raizes_nordeste_test`, no mesmo PostgreSQL do Docker. Ele é criado automaticamente, recriado pelas migrations e populado pelo seed a cada execução, sem tocar nos dados de desenvolvimento. Basta o container do banco estar rodando.
 
-A coleção Postman ficará em `docs/` (etapa 08–09/12).
+
+## Coleção Postman
+
+A coleção fica em [`docs/postman/raizes-nordeste.postman_collection.json`](docs/postman/raizes-nordeste.postman_collection.json): **40 requisições** em 5 pastas (Auth, Pedidos, Pagamento, Auditoria, Erros), com **158 verificações automáticas**. Os nomes que começam com T01–T17 correspondem ao [plano de testes](docs/plano-de-testes.md).
+
+**Como executar:**
+1. Com a API rodando e o seed aplicado, abra o Postman → **Import** → selecione o arquivo da coleção.
+2. Clique na coleção → **Run** e execute na ordem das pastas. A pasta **1. Auth** faz login com cada perfil e guarda os tokens em variáveis (`{{tokenCliente}}`, `{{tokenAtendente}}`, …); as pastas seguintes os usam.
+3. Se a API estiver em outro endereço, ajuste a variável `{{baseUrl}}` (padrão `http://localhost:8000`) na aba *Variables* da coleção.
+
+Pela linha de comando, com o [Newman](https://www.npmjs.com/package/newman) (opcional):
+
+```bash
+npx newman run docs/postman/raizes-nordeste.postman_collection.json
+```
+
+A coleção pode ser executada várias vezes seguidas sem zerar o banco. Para voltar ao estado inicial: `alembic downgrade base`, `alembic upgrade head` e `python -m seeds.run`.
 
 ## Arquitetura
 
@@ -188,7 +205,9 @@ Regra central: **routers não contêm regra de negócio**. Eles recebem o reques
 | [Requisitos](docs/requisitos.md) | RF e RNF, com priorização (implementado / simplificado / documentado) |
 | [Casos de uso](docs/casos-de-uso.md) | Atores, diagrama, feature crítica "Realizar Pedido + Solicitar Pagamento" e regras de negócio (RN01–RN13) |
 | [Modelagem](docs/modelagem.md) | DER, diagrama de classes, diagrama de sequência e decisões de modelagem |
-| [Contrato da API](docs/contrato-api.md) | Rotas, perfis, exemplos de request/response, status codes, padrão de erro e plano de testes |
+| [Contrato da API](docs/contrato-api.md) | Rotas, perfis, exemplos de request/response, status codes, padrão de erro e situação de cada endpoint na entrega |
+| [Plano de testes](docs/plano-de-testes.md) | Cenários T01–T17 com pré-condição, entrada, saída esperada e evidência na coleção Postman |
+| [Destaques técnicos](docs/destaques-tecnicos.md) | Decisões e resultados técnicos com as evidências (rastreabilidade, concorrência, idempotência…) |
 
 Diagramas em `docs/diagramas/`:
 

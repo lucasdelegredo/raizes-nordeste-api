@@ -1,6 +1,6 @@
 # Destaques técnicos e aprendizados — API Raízes do Nordeste
 
-Atualizado em 14/12/2026 (até a etapa de pagamento: fluxo crítico completo)
+Atualizado em 14/12/2026 (até a coleção Postman)
 
 Este documento reúne as decisões e os resultados técnicos que mais mostram domínio do projeto. Cada item diz **o que foi feito**, **por que importa**, **onde está no código**, **qual evidência comprova** e **como explicar em poucas frases**. Ele serve para:
 - montar as seções do **PDF** (a coluna "Seção do PDF" diz onde cada item entra);
@@ -27,6 +27,7 @@ Este documento reúne as decisões e os resultados técnicos que mais mostram do
 | 13 | Pagamento idempotente, mesmo com requisições simultâneas e timeout | Análise (tolerância a falhas) · API |
 | 14 | Gateway desacoplado, comprovado trocando o gateway num teste | Diagramas (arquitetura) · Análise |
 | 15 | Fluxo crítico de ponta a ponta num único teste, com a auditoria contando a história | Plano de testes · Conclusão |
+| 16 | Coleção Postman com verificações automáticas, executada antes da entrega | Plano de testes · Entrega técnica |
 
 ---
 
@@ -205,6 +206,16 @@ Este documento reúne as decisões e os resultados técnicos que mais mostram do
 **O que foi feito.** `test_fluxo_critico_completo_pedido_pagamento_preparo_entrega` executa o fluxo inteiro **sem atalhos**: o atendente registra o pedido no balcão (total 24,90 calculado pela API), o pagamento é aprovado pelo mock, a cozinha prepara, o atendente entrega. No fim, a consulta de auditoria do pedido mostra a sequência exata: `AGUARDANDO_PAGAMENTO → PAGO → EM_PREPARO → PRONTO → ENTREGUE`.
 
 **Por que importa.** O roteiro avisa que entregar muitos endpoints não compensa se o fluxo principal não estiver fechado e testável. Este teste é a prova de que o fluxo está fechado.
+
+---
+
+## 16. Coleção Postman com verificações automáticas, executada antes da entrega
+
+**O que foi feito.** A coleção tem 40 requisições em 5 pastas e **158 verificações automáticas** (`pm.test`): status code, código de erro, campos da resposta e regras (ex.: o total do pedido é igual à soma dos subtotais). Um teste no nível da coleção confere que **toda** resposta de erro está no formato padrão e que toda resposta traz o `X-Request-Id`. Os tokens de cada perfil e os ids criados são guardados em variáveis, então a coleção roda inteira sem edição manual.
+
+**Evidência.** Executada com o Newman (o executor de linha de comando do Postman) contra a API real: 40/40 requisições e 158/158 verificações aprovadas em quatro execuções seguidas, a primeira com banco recém-criado e as outras três sem reiniciar o banco.
+
+**Por que importa.** O roteiro avisa que não basta descrever os testes: eles precisam ser executáveis pela coleção. Com as verificações automáticas, o corretor vê o resultado de cada cenário no *Runner* do Postman, sem precisar conferir cada resposta à mão.
 
 ---
 
