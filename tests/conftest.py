@@ -48,7 +48,27 @@ def banco_de_teste():
 
     from seeds.run import executar
     executar()                       # dados de teste conhecidos
+    _repor_estoque_para_testes()
     yield
+
+
+def _repor_estoque_para_testes() -> None:
+    """Reposição grande (com movimentação ENTRADA, mantendo saldo = soma das movimentações),
+    para os testes não dependerem da ordem em que rodam. O bolo de Recife (unidade 1,
+    produto 5) fica com 2 unidades de propósito, para o teste de estoque insuficiente (T08)."""
+    from sqlalchemy import select as _select
+
+    from app.domain.enums import TipoMovimentacaoEstoque
+    from app.infrastructure.db.models import Estoque, MovimentacaoEstoque
+    from app.infrastructure.db.session import SessionLocal
+
+    with SessionLocal() as db, db.begin():
+        for estoque in db.scalars(_select(Estoque)):
+            if (estoque.unidade_id, estoque.produto_id) == (1, 5):
+                continue
+            estoque.quantidade += 10_000
+            db.add(MovimentacaoEstoque(estoque_id=estoque.id, tipo=TipoMovimentacaoEstoque.ENTRADA,
+                                       quantidade=10_000, motivo="Reposição para testes automatizados"))
 
 
 @pytest.fixture(scope="session")

@@ -6,7 +6,7 @@ from fastapi.responses import RedirectResponse
 
 from app.api.errors import registrar_handlers
 from app.api.middleware import registrar_middlewares
-from app.api.routers import auditoria, auth, health, pedidos, usuarios
+from app.api.routers import auditoria, auth, health, pagamentos, pedidos, usuarios
 from app.core.config import get_settings
 
 settings = get_settings()
@@ -31,6 +31,7 @@ app.include_router(health.router)
 app.include_router(auth.router)
 app.include_router(usuarios.router)
 app.include_router(pedidos.router)
+app.include_router(pagamentos.router)
 app.include_router(auditoria.router)
 
 

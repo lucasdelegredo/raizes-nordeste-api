@@ -10,9 +10,11 @@ from sqlalchemy.orm import Session
 from app.core.security import decodificar_token
 from app.domain.enums import Perfil
 from app.domain.exceptions import AcessoNegado, NaoAutenticado
+from app.domain.pagamentos import PaymentGateway
 from app.infrastructure.db.models import Usuario
 from app.infrastructure.db.repositories import usuarios as repo
 from app.infrastructure.db.session import get_db
+from app.infrastructure.payment.mock_gateway import MockPaymentGateway
 
 # auto_error=False: a ausência de token é tratada aqui, para sair no formato de erro padrão.
 _bearer = HTTPBearer(auto_error=False, description="Token JWT obtido em POST /auth/login")
@@ -65,3 +67,12 @@ def get_request_id(request: Request) -> str | None:
 
 
 RequestId = Annotated[str | None, Depends(get_request_id)]
+
+
+def get_gateway_pagamento() -> PaymentGateway:
+    """Ponto único de troca do gateway: para um gateway real, basta devolver outra implementação aqui.
+    Nos testes, é substituído via app.dependency_overrides."""
+    return MockPaymentGateway()
+
+
+GatewayPagamento = Annotated[PaymentGateway, Depends(get_gateway_pagamento)]

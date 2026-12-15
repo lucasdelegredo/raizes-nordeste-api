@@ -1,6 +1,6 @@
 # Contrato da API — Raízes do Nordeste
 
-Versão 0.7 — 08/12/2026 · Base URL local: `http://localhost:8000`
+Versão 0.8 — 14/12/2026 · Base URL local: `http://localhost:8000`
 
 Este documento é o **acordo entre o back-end e os clientes** (App, Totem, Web, Balcão). Ele foi definido **antes da implementação** e serve de referência para o código (schemas Pydantic), para o Swagger (`/docs`), para a coleção Postman e para a seção "API e endpoints" do PDF.
 
@@ -598,6 +598,7 @@ O valor cobrado é sempre o `total` do pedido (RN10).
   "gatewayTransacaoId": "mock_9f2c7a1e",
   "motivoRecusa": null,
   "statusPedido": "PAGO",
+  "tentativasRestantes": 3,
   "mensagem": "Pagamento aprovado.",
   "criadoEm": "2026-12-03T14:21:00Z"
 }
@@ -643,6 +644,8 @@ Na **3ª recusa**: `statusPedido: "CANCELADO"`, `tentativasRestantes: 0` e a men
 ---
 
 ### 5.9 Fidelidade (simplificada)
+
+> **Situação na entrega:** a fidelidade (saldo, extrato, resgate e crédito automático de pontos) e o consentimento estão **modelados no banco e documentados**, mas **não foram implementados** como endpoints nesta entrega, por prioridade do fluxo crítico. Esta seção descreve o contrato proposto.
 
 Regras: **1 ponto por R$ 1,00** do total do pedido (arredondado para baixo), creditado quando o pedido vira `PAGO`, apenas para clientes com consentimento `FIDELIDADE` ativo (RN13). Todos os endpoints exigem consentimento ativo; sem ele → `403 CONSENTIMENTO_NECESSARIO`.
 

@@ -8,7 +8,9 @@ from fastapi import APIRouter, Depends, Path, Query, status
 from app.api.deps import DbSession, RequestId, UsuarioAtual, exigir_perfis
 from app.api.schemas.base import respostas_erro
 from app.api.schemas.paginacao import LimitParam, PageParam, Pagina
+from app.api.schemas.pagamentos import PagamentoOut
 from app.api.schemas.pedidos import CancelamentoIn, PedidoCreate, PedidoOut, PedidoResumo, StatusUpdate
+from app.application import pagamentos as pagamentos_casos_de_uso
 from app.application import pedidos as casos_de_uso
 from app.domain.enums import CanalPedido, Perfil, StatusPedido
 from app.infrastructure.db.models import Pedido, Usuario
@@ -154,3 +156,18 @@ def alterar_status(id: PedidoId, dados: StatusUpdate, db: DbSession, request_id:
 def cancelar_pedido(id: PedidoId, dados: CancelamentoIn, db: DbSession, request_id: RequestId,
                     usuario: UsuarioAtual) -> Pedido:
     return casos_de_uso.cancelar_pedido(db, usuario, id, dados.motivo, request_id)
+
+
+@router.get(
+    "/{id}/pagamentos",
+    response_model=list[PagamentoOut],
+    summary="Tentativas de pagamento do pedido",
+    responses=respostas_erro(401, 403, 404, 422, rota="/pedidos/{id}/pagamentos", exemplos={
+        403: {"error": "ACESSO_NEGADO", "message": "Você não tem acesso a este pedido."},
+        404: {"error": "PEDIDO_NAO_ENCONTRADO", "message": "Pedido 9999 não encontrado."},
+        422: {"error": "VALIDACAO", "message": "Um ou mais campos são inválidos.",
+              "details": [{"field": "id", "issue": "Deve ser maior que 0"}]},
+    }),
+)
+def listar_pagamentos(id: PedidoId, db: DbSession, usuario: UsuarioAtual) -> list:
+    return pagamentos_casos_de_uso.listar_pagamentos_do_pedido(db, usuario, id)

@@ -4,8 +4,8 @@ API REST (back-end) da rede de lanchonetes nordestinas **Raízes do Nordeste**, 
 
 **Fluxo crítico (MVP):** Pedido → Pagamento mock → Atualização de status.
 
-> **Status:** 🚧 em desenvolvimento. Banco de dados, autenticação, padrão de erro, pedidos e auditoria implementados.
-> **Etapa atual:** pagamento mock (fechamento do fluxo crítico).
+> **Status:** ✅ fluxo crítico completo: Pedido → Pagamento mock → Atualização de status, com autenticação, auditoria e 105 testes automatizados.
+> **Etapa atual:** coleção Postman e documentação final.
 
 ## Progresso
 
@@ -18,7 +18,7 @@ API REST (back-end) da rede de lanchonetes nordestinas **Raízes do Nordeste**, 
 | Semana 2 — Implementação do MVP | Base: models, migrations, seed | ✅ Concluída |
 | | Autenticação JWT + erro padrão | ✅ Concluída |
 | | Pedidos (criação, listagem, status) + consulta de auditoria | ✅ Concluída |
-| | Pagamento mock | 🚧 Em andamento |
+| | Pagamento mock (fecha o fluxo crítico) | ✅ Concluída |
 | Semana 3 — Segurança, testes e documentação | Auditoria, LGPD e fidelidade | ⏳ |
 | | Coleção Postman + Swagger completo | ⏳ |
 | | README final e PDF | ⏳ |
@@ -138,13 +138,25 @@ Toda falha, inclusive 401, 403, 404, 405 e 422, responde no mesmo formato:
 
 O catálogo completo de códigos está no [contrato da API](docs/contrato-api.md#41-catálogo-de-códigos-de-erro). Cada resposta traz o cabeçalho `X-Request-Id`, que o cliente também pode enviar para rastrear a requisição.
 
+## Pagamento mock
+
+A API não processa pagamentos: ela solicita a um gateway externo, registra a tentativa e atualiza o pedido. Na entrega, o gateway é um **mock** com respostas determinísticas, escolhidas pelo campo `tokenPagamento`:
+
+| `tokenPagamento` | Resultado |
+|---|---|
+| `tok_aprovado` | `201`, pagamento APROVADO, pedido vai para PAGO |
+| `tok_recusado` | `201`, pagamento RECUSADO, pedido continua aguardando. Na **3ª recusa** o pedido é cancelado e o estoque volta |
+| `tok_timeout` | `502 GATEWAY_INDISPONIVEL`, pedido inalterado; pode repetir com a mesma chave |
+
+O cabeçalho `Idempotency-Key` é obrigatório: repetir a mesma chave devolve o mesmo pagamento (`200`), sem cobrar de novo. O gateway fica atrás da interface `PaymentGateway` (`app/domain/pagamentos.py`); trocar o mock por um gateway real exige mudar só `get_gateway_pagamento` em `app/api/deps.py`.
+
 ## Testes
 
 ```bash
 pytest -v
 ```
 
-São **85 testes automatizados** (autenticação, usuários, pedidos, auditoria, padrão de erro e coerência do Swagger), incluindo um teste de **concorrência** que comprova que dois pedidos simultâneos não vendem a mesma última unidade.
+São **105 testes automatizados** (autenticação, usuários, pedidos, pagamentos, auditoria, padrão de erro e coerência do Swagger), incluindo o **fluxo crítico completo** (pedido → pagamento → preparo → entrega) e um teste de **concorrência** que comprova que dois pedidos simultâneos não vendem a mesma última unidade.
 
 Os testes automatizados usam um **banco separado**, `raizes_nordeste_test`, no mesmo PostgreSQL do Docker. Ele é criado automaticamente, recriado pelas migrations e populado pelo seed a cada execução, sem tocar nos dados de desenvolvimento. Basta o container do banco estar rodando.
 
