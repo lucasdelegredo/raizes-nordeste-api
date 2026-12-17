@@ -2,7 +2,7 @@
 
 Versão 1.0 — 14/12/2026 (entrega) · Base URL local: `http://localhost:8000`
 
-Este documento é o **acordo entre o back-end e os clientes** (App, Totem, Web, Balcão). Ele foi definido **antes da implementação** e serve de referência para o código (schemas Pydantic), para o Swagger (`/docs`), para a coleção Postman e para a seção "API e endpoints" do PDF.
+Este documento é o **acordo entre o back-end e os clientes** (App, Totem, Web, Balcão). Ele foi definido **antes da implementação** e serve de referência para o código (schemas Pydantic), para o Swagger (`/docs`) e para a coleção Postman.
 
 Ele segue as regras de negócio de [`casos-de-uso.md`](casos-de-uso.md) (RN01–RN13) e o modelo de [`modelagem.md`](modelagem.md).
 
@@ -198,7 +198,7 @@ Exemplo de `422` para `canalPedido` ausente (T04):
 | Auditoria | `GET /auditoria` | GERENTE, ADMIN | ✅ Implementado |
 
 
-Em destaque: os endpoints do **fluxo crítico**. ✅ = implementado e testado nesta entrega; 📄 = contrato definido, implementação proposta (decisão D43: prioridade ao fluxo crítico). As tabelas correspondentes já existem no banco.
+Em destaque: os endpoints do **fluxo crítico**. ✅ = implementado e testado nesta entrega; 📄 = contrato definido, implementação proposta (prioridade ao fluxo crítico). As tabelas correspondentes já existem no banco.
 
 ---
 
@@ -753,7 +753,7 @@ Total: **8 positivos e 9 negativos**, acima do mínimo do roteiro (6 positivos e
 | `POST /auth/refresh` e `POST /auth/logout` | Exigem armazenamento de tokens de atualização ou lista de bloqueio |
 | Estorno de pagamento ao cancelar pedido `PAGO` | Depende de integração real com o gateway |
 | Aplicação do resgate de pontos como desconto | Descontos progressivos e campanhas são propostas (RF24) |
-| `/promocoes` e `/campanhas` | RF24: regras descritas no PDF |
+| `/promocoes` e `/campanhas` | RF24: regras propostas em [requisitos](requisitos.md) |
 | `/relatorios` da matriz (vendas por unidade e região) | RF26 |
 | Versionamento `/v1` | Desnecessário enquanto há um único consumidor; seria adotado antes da primeira mudança incompatível |
 | Rate limiting no login | Proteção contra força bruta; proposta para o API Gateway |

@@ -169,5 +169,5 @@ Versão 0.2 — 24/11/2026
 |---|---|---|
 | Momento da baixa de estoque | **Reserva na criação do pedido** | Em horário de pico, evita que o cliente pague por um item que acabou enquanto pagava. Garante a consistência com uma transação única e travamento de linha (`FOR UPDATE`), sem condição de corrida. |
 | Pagamento recusado | Pedido continua aguardando e só é cancelado na 3ª recusa | Equilibra a experiência do cliente (permite tentar outro cartão) com a liberação do estoque. A expiração da reserva por tempo fica documentada como proposta (exigiria um job agendado). |
-| Regra do mock | `tokenPagamento` determinístico | O corretor consegue reproduzir aprovado, recusado e falha sem depender de acaso. |
+| Regra do mock | `tokenPagamento` determinístico | Permite reproduzir aprovado, recusado e falha sem depender de acaso, tanto nos testes quanto manualmente. |
 | Canal × perfil | `BALCAO` só para `ATENDENTE` | Mantém a rastreabilidade por canal coerente com quem de fato atendeu. |

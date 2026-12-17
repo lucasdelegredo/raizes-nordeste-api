@@ -10,7 +10,7 @@ Versão 1.0 — 15/12/2026 (situação final da entrega)
 | **Simplificado** | Implementado em versão reduzida, com a limitação explicada. |
 | **Proposto** | Analisado, modelado e documentado (contrato e tabelas no banco), sem implementação nesta entrega. |
 
-**Critério de priorização:** é implementado tudo o que é necessário para fechar o fluxo crítico (Pedido → Pagamento mock → Atualização de status) e o que o roteiro exige em qualquer fluxo (persistência real, autenticação JWT com perfis, erro padronizado, auditoria). Fica como proposta o que agrega valor de negócio sem bloquear o fluxo crítico (decisões D26 e D43).
+**Critério de priorização:** é implementado tudo o que é necessário para fechar o fluxo crítico (Pedido → Pagamento mock → Atualização de status) e o que o roteiro exige em qualquer fluxo (persistência real, autenticação JWT com perfis, erro padronizado, auditoria). Fica como proposta o que agrega valor de negócio sem bloquear o fluxo crítico.
 
 **Resumo:** RF — 15 implementados, 1 simplificado, 11 propostos · RNF — 14 implementados, 1 simplificado, 3 propostos.
 
@@ -41,7 +41,7 @@ Versão 1.0 — 15/12/2026 (situação final da entrega)
 | RF21 | Consultar saldo e extrato e resgatar pontos | Proposto | Contrato definido; resgate como débito no extrato |
 | RF22 | Registrar auditoria das ações sensíveis | Implementado | Criação, status, cancelamento e resultado de pagamento, na mesma transação |
 | RF23 | Consultar os registros de auditoria | Implementado | Restrito a GERENTE e ADMIN |
-| RF24 | Aplicar promoções e campanhas | Proposto | Regras de aplicação descritas na seção 2.6 |
+| RF24 | Aplicar promoções e campanhas | Proposto | Desconto calculado pelo servidor na criação do pedido, uma promoção por pedido (a de maior benefício), com vigência por unidade e canal |
 | RF25 | Controlar produtos sazonais (ex.: período junino) | Simplificado | Produto indisponível no cardápio não é vendido (409 PRODUTO_INDISPONIVEL); a janela automática por data fica proposta |
 | RF26 | Emitir relatórios consolidados da matriz | Proposto | Consultas agregadas sobre pedidos e itens; proposta |
 | RF27 | Cadastrar funcionários (somente ADMIN) | Implementado | Unidade obrigatória para ATENDENTE, COZINHA e GERENTE |

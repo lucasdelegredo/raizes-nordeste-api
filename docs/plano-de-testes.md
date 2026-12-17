@@ -40,10 +40,10 @@ A API foi validada de duas formas complementares:
 | **T13** | Positivo | `GET /auditoria?entidade=pedido&entidadeId={id}` | Pedido de balcão percorreu o fluxo completo; logado como GERENTE | — | **200**; registros `PEDIDO_CRIADO` e `STATUS_ALTERADO`, com a sequência `AGUARDANDO_PAGAMENTO → PAGO → EM_PREPARO → PRONTO → ENTREGUE` | *4. Auditoria › T13 - Ação sensível gera auditoria (histórico do pedido de balcão)* | `test_t13_criacao_e_mudanca_de_status_geram_auditoria`, `test_fluxo_critico_completo_pedido_pagamento_preparo_entrega` |
 | T14 | Positivo (extra) | `POST /pagamentos` | Pagamento do T09 concluído | Mesma `Idempotency-Key` do T09 | **200**; o **mesmo** pagamento (mesmo `id`), sem nova cobrança | *3. Pagamento › T14 - Repetir a mesma Idempotency-Key (sem nova cobrança)* | `test_t14_mesma_chave_devolve_o_mesmo_pagamento_sem_nova_cobranca` |
 | T15 | Negativo (extra) | `POST /pagamentos` | Pedido em `AGUARDANDO_PAGAMENTO` | `tokenPagamento: "tok_timeout"` | **502**; `error: "GATEWAY_INDISPONIVEL"`; pedido inalterado; repetir com a mesma chave aprova | *3. Pagamento › T15 - Gateway indisponível (tok_timeout)* e a requisição seguinte | `test_t15_timeout_502_pedido_intacto_e_repeticao_com_a_mesma_chave` |
-| T16 | — | `GET /fidelidade/saldo` | — | — | Não executado: fidelidade documentada como proposta nesta entrega (decisão D43) | — | — |
+| T16 | — | `GET /fidelidade/saldo` | — | — | Não executado: fidelidade documentada como proposta nesta entrega | — | — |
 | T17 | Positivo (extra) | `POST /pedidos/{id}/cancelamentos` | Pedido em `AGUARDANDO_PAGAMENTO`; logado como o CLIENTE dono | `{"motivo": "Cliente desistiu"}` | **200**; `status: "CANCELADO"`; estoque reservado devolvido; auditoria `PEDIDO_CANCELADO` | *2. Pedidos › T17 - Cancelar pedido (devolve o estoque)* | `test_t17_cancelamento_devolve_estoque_e_audita` |
 
-> **Observação sobre o T03.** O roteiro sugere como exemplo um CLIENTE em `POST /estoque`. Na entrega, a movimentação manual de estoque ficou documentada como proposta (decisão D43), então o T03 é demonstrado com duas outras rotas restritas: `POST /usuarios/funcionarios` (só ADMIN) e `GET /auditoria` (só GERENTE e ADMIN).
+> **Observação sobre o T03.** O roteiro sugere como exemplo um CLIENTE em `POST /estoque`. Na entrega, a movimentação manual de estoque ficou documentada como proposta, então o T03 é demonstrado com duas outras rotas restritas: `POST /usuarios/funcionarios` (só ADMIN) e `GET /auditoria` (só GERENTE e ADMIN).
 
 ---
 

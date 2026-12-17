@@ -4,25 +4,9 @@ API REST (back-end) da rede de lanchonetes nordestinas **Raízes do Nordeste**, 
 
 **Fluxo crítico (MVP):** Pedido → Pagamento mock → Atualização de status.
 
-> **Status:** ✅ fluxo crítico completo: Pedido → Pagamento mock → Atualização de status, com autenticação, auditoria e 105 testes automatizados.
-> **Etapa atual:** documentação final (PDF).
-
-## Progresso
-
-| Fase | Etapa | Situação |
-|---|---|---|
-| Semana 1 — Análise e modelagem | Setup do projeto + requisitos | ✅ Concluída |
-| | Casos de uso + feature crítica | ✅ Concluída |
-| | DER + diagrama de classes + sequência | ✅ Concluída |
-| | Contrato da API | ✅ Concluída |
-| Semana 2 — Implementação do MVP | Base: models, migrations, seed | ✅ Concluída |
-| | Autenticação JWT + erro padrão | ✅ Concluída |
-| | Pedidos (criação, listagem, status) + consulta de auditoria | ✅ Concluída |
-| | Pagamento mock (fecha o fluxo crítico) | ✅ Concluída |
-| Semana 3 — Segurança, testes e documentação | Auditoria | ✅ Concluída (junto com os pedidos) |
-| | Consentimento LGPD, fidelidade e estoque manual | 📄 Modelados no banco e documentados como proposta |
-| | Coleção Postman + Swagger completo | ✅ Concluída |
-| | README final e PDF | ⏳ |
+> **Status:** fluxo crítico completo (Pedido → Pagamento mock → Atualização de status), com autenticação por perfis, auditoria, 105 testes automatizados e coleção Postman.
+>
+> Ficaram como proposta, já modeladas no banco e especificadas no contrato: consentimento e fidelidade, gestão de unidades, produtos e cardápio, movimentação manual de estoque, promoções e relatórios.
 
 ## Stack
 
@@ -202,12 +186,12 @@ Regra central: **routers não contêm regra de negócio**. Eles recebem o reques
 
 | Documento | Conteúdo |
 |---|---|
-| [Requisitos](docs/requisitos.md) | RF e RNF, com priorização (implementado / simplificado / documentado) |
+| [Requisitos](docs/requisitos.md) | RF e RNF, com priorização (implementado / simplificado / proposto) |
 | [Casos de uso](docs/casos-de-uso.md) | Atores, diagrama, feature crítica "Realizar Pedido + Solicitar Pagamento" e regras de negócio (RN01–RN13) |
 | [Modelagem](docs/modelagem.md) | DER, diagrama de classes, diagrama de sequência e decisões de modelagem |
 | [Contrato da API](docs/contrato-api.md) | Rotas, perfis, exemplos de request/response, status codes, padrão de erro e situação de cada endpoint na entrega |
 | [Plano de testes](docs/plano-de-testes.md) | Cenários T01–T17 com pré-condição, entrada, saída esperada e evidência na coleção Postman |
-| [Destaques técnicos](docs/destaques-tecnicos.md) | Decisões e resultados técnicos com as evidências (rastreabilidade, concorrência, idempotência…) |
+| [Decisões técnicas e aprendizados](docs/destaques-tecnicos.md) | O que deu mais trabalho e por quê: rastreabilidade, concorrência, idempotência, segurança e testes |
 
 Diagramas em `docs/diagramas/`:
 
@@ -217,3 +201,5 @@ Diagramas em `docs/diagramas/`:
 | DER | [der.png](docs/diagramas/der.png) |
 | Classes (domínio) | [classes.png](docs/diagramas/classes.png) |
 | Sequência do fluxo crítico | [sequencia.png](docs/diagramas/sequencia.png) |
+| Arquitetura em camadas | [arquitetura.png](docs/diagramas/arquitetura.png) |
+| Estados do pedido | [estados.png](docs/diagramas/estados.png) |
