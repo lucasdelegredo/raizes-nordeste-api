@@ -1,4 +1,4 @@
-"""X-Request-Id: identifica cada requisição na resposta, nos erros e (depois) na auditoria."""
+"""X-Request-Id: identifica cada requisição na resposta, nos erros e na auditoria."""
 import re
 import uuid
 

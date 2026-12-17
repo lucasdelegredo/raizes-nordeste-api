@@ -115,7 +115,7 @@ def solicitar_pagamento(db: Session, gateway: PaymentGateway, usuario: Usuario, 
                             depois={"status": StatusPedido.PAGO.value, "origem": "pagamento aprovado"},
                             request_id=request_id)
         pedido.status = StatusPedido.PAGO
-        # Fidelidade (crédito de pontos): documentada como proposta nesta entrega.
+        # Crédito de pontos de fidelidade: ainda não implementado (proposta).
     else:
         # 5b. Recusado → conta a tentativa; na 3ª, o sistema cancela e devolve o estoque (RN07)
         pedido.tentativas_recusadas += 1

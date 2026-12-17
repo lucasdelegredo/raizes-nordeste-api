@@ -30,7 +30,7 @@ def saldo(unidade_id: int, produto_id: int) -> int:
 
 
 def forcar_status(pedido_id: int, status: StatusPedido) -> None:
-    """Simula etapas ainda não implementadas (ex.: pagamento aprovado → PAGO)."""
+    """Coloca o pedido direto num status, para testar transições sem passar pelo pagamento."""
     with SessionLocal() as db, db.begin():
         db.get(Pedido, pedido_id).status = status
 
@@ -311,7 +311,7 @@ def test_pago_e_cancelado_nao_vem_pelo_patch_409(client, auth, pedido_balcao_rec
 
 def test_fluxo_completo_cozinha_e_atendente(client, auth, pedido_balcao_recife):
     pid = pedido_balcao_recife()["id"]
-    forcar_status(pid, StatusPedido.PAGO)  # o pagamento entra na próxima etapa
+    forcar_status(pid, StatusPedido.PAGO)  # o pagamento tem testes próprios
 
     for email, destino in [(COZINHA_REC, "EM_PREPARO"), (COZINHA_REC, "PRONTO"), (ATENDENTE_REC, "ENTREGUE")]:
         r = client.patch(f"/pedidos/{pid}/status", headers=auth(email), json={"status": destino})

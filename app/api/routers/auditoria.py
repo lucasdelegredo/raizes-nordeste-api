@@ -19,8 +19,8 @@ router = APIRouter(prefix="/auditoria", tags=["Auditoria"])
     response_model=Pagina[AuditoriaOut],
     summary="Consulta registros de ações sensíveis",
     description=(
-        "**GERENTE** e **ADMIN**. Ações: `PEDIDO_CRIADO`, `STATUS_ALTERADO`, `PEDIDO_CANCELADO` "
-        "(e, nas próximas etapas, pagamentos, estoque e consentimentos). Mais recentes primeiro.\n\n"
+        "**GERENTE** e **ADMIN**. Ações: `PEDIDO_CRIADO`, `STATUS_ALTERADO`, `PEDIDO_CANCELADO`, "
+        "`PAGAMENTO_APROVADO`, `PAGAMENTO_RECUSADO` e `PAGAMENTO_ERRO`. Mais recentes primeiro.\n\n"
         "Exemplo: `?entidade=pedido&entidadeId=42`. Dados pessoais aparecem mascarados."
     ),
     responses=respostas_erro(401, 403, 422, rota="/auditoria", exemplos={

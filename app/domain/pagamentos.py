@@ -1,7 +1,7 @@
 """Pagamento desacoplado: o domínio define o CONTRATO do gateway externo, não a implementação.
 
 A Raízes do Nordeste não processa pagamentos: só solicita, recebe a resposta e registra.
-Qualquer gateway real (ou o mock da entrega) implementa esta interface, e o caso de uso
+Qualquer gateway real (ou o mock usado no projeto) implementa esta interface, e o caso de uso
 não muda ao trocar um pelo outro.
 """
 from dataclasses import dataclass, field

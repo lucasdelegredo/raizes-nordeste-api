@@ -1,6 +1,6 @@
 """Gateway de pagamento simulado (mock), com respostas determinísticas (RN09).
 
-Imita os "tokens de teste" dos gateways reais, para o corretor reproduzir cada cenário:
+Imita os "tokens de teste" dos gateways reais, para que cada cenário possa ser reproduzido:
 
     tok_aprovado  → APROVADO
     tok_recusado  → RECUSADO (saldo insuficiente)
