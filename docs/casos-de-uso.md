@@ -4,8 +4,6 @@ Versão 0.2 — 24/11/2026
 
 ![Diagrama de Casos de Uso](diagramas/casos-de-uso.png)
 
-> Fonte editável do diagrama: `diagramas/gerar_svg.py` (gera `casos-de-uso.svg`).
-
 ## 1. Atores
 
 | Ator | Tipo | Perfil na API | Descrição |

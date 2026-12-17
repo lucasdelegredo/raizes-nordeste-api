@@ -4,7 +4,7 @@ Versão 0.5 — 07/12/2026 (alinhada à migration `schema inicial`)
 
 Este documento reúne o **DER**, o **diagrama de classes** e o **diagrama de sequência** do fluxo crítico. Ele complementa as regras de negócio (RN01–RN13) de [`casos-de-uso.md`](casos-de-uso.md).
 
-> As imagens são geradas pelos scripts em `docs/diagramas/` (`gerar_der.py`, `gerar_classes.py`, `gerar_sequencia.py`). Se o modelo mudar, edite o script e gere a imagem de novo. Isso mantém o DER compatível com o banco real, como o roteiro exige.
+> As imagens dos diagramas estão em `docs/diagramas/`, em PNG e SVG.
 
 ---
 
